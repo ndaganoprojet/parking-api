@@ -1,0 +1,5 @@
+### Step 1 - Login to get token
+POST http://localhost:8081/auth/login
+Content-Type: application/json
+
+{"username":"admin","password":"1234"}
