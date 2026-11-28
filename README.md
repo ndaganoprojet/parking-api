@@ -3,7 +3,11 @@
 A REST API built with Java and Spring Boot that manages parked vehicles, with JWT login and a small React + TypeScript UI.
 
 ## Live API
-Base URL: https://parking-api-production-932c.up.railway.app
+Base URL: https://parking-api-7kzi.onrender.com
+
+Opening it in a browser shows `{"message":"Missing or invalid token"}`. This is correct: every endpoint except `POST /auth/login` needs a token, and a browser address bar cannot send one. Use the UI or the examples in `requests.http`.
+
+Hosted on Render's free plan: the first request after inactivity takes about a minute, and data resets when the service restarts.
 
 ## How a request travels
 `JwtFilter` (checks the token) -> `ParkingController` (checks the data, picks the status code) -> `ParkingRepository` (SQL on SQLite)
