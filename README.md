@@ -60,3 +60,8 @@ npm install
 npm run dev
 ```
 Open `http://localhost:5173`. To use the live API instead, copy `.env.example` to `.env`.
+
+
+## Screenshot
+<img width="1363" height="539" alt="image" src="https://github.com/user-attachments/assets/772be446-9d1b-4c19-8d70-c4462b91bf00" />
+
