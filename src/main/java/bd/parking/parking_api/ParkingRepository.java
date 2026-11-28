@@ -1,50 +1,46 @@
 package bd.parking.parking_api;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.SQLException;
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class ParkingRepository {
 
-    private JdbcTemplate jdbc;
+    private static final RowMapper<Vehicle> MAPPER = (rs, rowNum) -> new Vehicle(
+            rs.getString("plate"),
+            rs.getString("owner"),
+            rs.getString("category"));
 
-    public ParkingRepository (JdbcTemplate jdbc){
-        this.jdbc=jdbc;
+    private final JdbcTemplate jdbc;
+
+    public ParkingRepository(JdbcTemplate jdbc) {
+        this.jdbc = jdbc;
     }
 
-    public void createTable (){
-           String sql = "CREATE TABLE IF NOT EXISTS vehicles ("
-                   + "plate TEXT PRIMARY KEY,"
-                   + "owner TEXT,"
-                   + "category TEXT)";
-        jdbc.execute(sql);
+    public List<Vehicle> getAllVehicles() {
+        return jdbc.query("SELECT * FROM vehicles", MAPPER);
     }
-    public List <Vehicle> getAllVehicles(){
-return jdbc.query("SELECT * FROM vehicles", (rs, rowNum) -> {
-    return new Vehicle(
-        rs.getString("plate"),
-        rs.getString("owner"),
-        rs.getString("category")
-    );
-});
 
+    public Optional<Vehicle> findByPlate(String plate) {
+        return jdbc.query("SELECT * FROM vehicles WHERE plate=?", MAPPER, plate)
+                .stream().findFirst();
     }
-    public void save(Vehicle vehicle){
-String sql="INSERT INTO vehicles (plate, owner,category) VALUES(?,?,?)";
-jdbc.update(sql, vehicle.plateNumber,vehicle.ownerName,vehicle.category);
 
+    public void save(Vehicle vehicle) {
+        jdbc.update("INSERT INTO vehicles (plate, owner, category) VALUES (?,?,?)",
+                vehicle.plateNumber, vehicle.ownerName, vehicle.category);
     }
-    public void deleteVehicle (String plate){
-        String sql="DELETE FROM vehicles WHERE plate=?";
-        jdbc.update(sql, plate);
+
+    // returns how many rows were deleted (0 means the plate did not exist)
+    public int deleteVehicle(String plate) {
+        return jdbc.update("DELETE FROM vehicles WHERE plate=?", plate);
     }
-    public void updateVehicle(String plate, String newOwner){
-        String sql="UPDATE vehicles SET owner=? WHERE plate=?";
-        jdbc.update(sql, newOwner, plate);
+
+    public int updateVehicle(String plate, String newOwner) {
+        return jdbc.update("UPDATE vehicles SET owner=? WHERE plate=?", newOwner, plate);
     }
 }
