@@ -1,0 +1,16 @@
+### Step 1 - Login to get a token (set ADMIN_PASSWORD before starting the API)
+POST http://localhost:8081/auth/login
+Content-Type: application/json
+
+{"username":"admin","password":"your-password"}
+
+### Step 2 - Use the token (paste it after Bearer)
+GET http://localhost:8081/vehicles
+Authorization: Bearer PASTE_TOKEN_HERE
+
+### Step 3 - Add a vehicle (send it twice to see the 409)
+POST http://localhost:8081/vehicles
+Authorization: Bearer PASTE_TOKEN_HERE
+Content-Type: application/json
+
+{"plateNumber":"UBA 123A","ownerName":"Integre","category":"Car"}
